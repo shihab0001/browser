@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nails by Sahi preview</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#fff;color:#7d3c4f;padding-bottom:90px;line-height:1.5}
+header{position:sticky;top:0;background:#fff;padding:18px 20px;display:flex;justify-content:space-between;border-bottom:1px solid #f0e4e5;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase}
+main{max-width:900px;margin:auto;padding:0 20px}
+.hero{padding:64px 0 48px}
+.hero h1{font-size:1.9rem;font-weight:300;line-height:1.25;margin-bottom:8px}
+.hero p{color:#777}
+button{font:inherit;font-size:.85rem;background:#fff;color:#7d3c4f;border:1px solid #7d3c4f;padding:10px 18px;min-height:44px;cursor:pointer}
+.hero button,#bar{background:#7d3c4f;color:#fff}
+.hero button{margin-top:24px}
+.tabs{display:flex;gap:24px;overflow-x:auto;border-bottom:1px solid #f0e4e5;margin-bottom:24px}
+.tabs button{border:0;border-bottom:1px solid transparent;padding:10px 0;color:#888}
+.tabs button.on{color:#7d3c4f;border-color:#7d3c4f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:32px 14px}
+.pic{aspect-ratio:4/5;background:#f9f1f1;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:.75rem}
+.item h3{font-size:.9rem;font-weight:400;margin-top:10px}
+.item p{color:#777;font-size:.85rem;margin-bottom:10px}
+.item button{width:100%;border-color:#e5d2d5}
+#bar{position:fixed;left:20px;right:20px;bottom:14px;max-width:600px;margin:auto;width:calc(100% - 40px)}
+dialog{border:0;padding:24px;width:min(92vw,420px);margin:auto}
+dialog::backdrop{background:#0006}
+h2{font-weight:400;font-size:1.2rem}
+li{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0}
+li button{padding:4px 14px;border-color:#e5d2d5}
+#total{margin:16px 0}
+.note{font-size:.75rem;color:#999;margin:40px 0;text-align:center}
+.open{cursor:pointer}
+#product{width:100%;height:100%;max-width:100%;max-height:100%;overflow:auto}
+#product .inner{max-width:420px;margin:auto}
+.thumbs{grid-template-columns:repeat(4,1fr);margin-bottom:20px}
+.thumbs button{border-color:#f0e4e5;color:#aaa;font-size:.7rem}
+.thumbs button.on{border-color:#7d3c4f;color:#7d3c4f}
+#padd{width:100%}
+#product{padding:0;background:#fff;outline:0}
+#product .inner{padding-bottom:32px}
+#product .back{border:0;background:none;font-size:1.3rem;padding:8px 20px}
+#product .pic{margin:0;aspect-ratio:1}
+.thumbs{display:flex;justify-content:center;gap:0}
+.thumbs button{aspect-ratio:auto;width:28px;border:0;background:none;padding:0}
+.thumbs button::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:#e5d2d5;margin:auto}
+.thumbs button.on::after{background:#7d3c4f}
+.info{padding:0 24px}
+.info h2{font-weight:300;font-size:1.5rem}
+.pdesc{color:#888;font-size:.9rem;margin-top:16px}
+#big{touch-action:pan-y;user-select:none}
+#padd{background:#fff;color:#7d3c4f}
+#pbuy{width:100%;margin-top:10px;background:#7d3c4f;color:#fff}
+.row{display:flex;align-items:flex-start;gap:8px;margin-top:10px}
+.row .open{flex:1;min-width:0}
+.row h3{margin-top:0}
+.row p{margin:0}
+.item .row .plus{width:34px;min-height:34px;height:34px;padding:0;flex:none;font-size:1.1rem}
+#bag{border:0;outline:0}
+#bag li{justify-content:flex-start;gap:12px;margin:0;padding:12px 0;border-bottom:1px solid #f0e4e5}
+.thumb{width:56px;height:56px;flex:none;background:#f9f1f1;color:#aaa;font-size:.65rem;display:flex;align-items:center;justify-content:center}
+.ci{flex:1;min-width:0}
+.ci h3{font-size:.9rem;font-weight:400}
+.ci p{font-size:.8rem}
+.qty{display:flex;align-items:center;gap:4px}
+.qty span{min-width:18px;text-align:center;font-size:.9rem}
+#bag .qty button{width:30px;height:30px;min-height:30px;padding:0}
+#total{display:flex;justify-content:flex-end}
+#bag form button{width:100%}
+#bag[open]{animation:up .38s cubic-bezier(.32,.72,0,1)}
+#bag[open]::backdrop{animation:fade .32s ease}
+@keyframes up{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+@keyframes down{to{transform:translateY(60vh);opacity:0}}
+#count{cursor:pointer}
+#bag .acts button{flex:1;width:auto;padding:10px 8px}
+#cbuy{background:#7d3c4f;color:#fff}
+#msg{margin:10px 0 0}
+#msg:empty{display:none}
+#product[open]{animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{transform:translateY(40px) scale(.96);opacity:0}}
+@keyframes out{to{transform:translateY(40px) scale(.96);opacity:0}}
+#big{transition:opacity .2s}
+#product{overflow-x:hidden}
+#big{overflow:hidden;cursor:grab}
+#track{display:flex;width:100%;height:100%;flex:none}
+#track div{flex:0 0 100%;display:flex;align-items:center;justify-content:center;background:#f9f1f1}
+#track div:nth-child(even){background:#f3e7e8}
+#pdesc{color:#777;font-size:.9rem}
+.thumbs{position:relative;margin:-30px 0 10px}
+.thumbs button{min-height:30px;height:30px}
+.info h2{line-height:1.2}
+.info p{margin:0}
+#pprice{margin-top:2px}
+#pdesc{margin-top:8px}
+#padd{margin-top:16px}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{display:none}
+#count{display:none}
+@media(min-width:600px){
+html:not(.mobile) #bag{width:360px;max-height:80vh;margin:auto;border-radius:12px;padding:24px}
+html:not(.mobile) #bag::backdrop{background:#0003}
+html:not(.mobile) #bag[open]{animation:mini .24s cubic-bezier(.22,1,.36,1)}
+html:not(.mobile) #bag.closing{animation:miniout .2s ease-in forwards}
+html:not(.mobile) #bar{left:auto;right:24px;margin:0;width:auto}
+}
+@keyframes mini{from{transform:scale(.95);opacity:0}}
+@keyframes miniout{to{transform:scale(.95);opacity:0}}
+body,#product,#bag{color:#2b2225}
+#bar{border-radius:99px}
+#bag{box-shadow:0 8px 40px rgba(125,60,79,.18)}
+:root{color-scheme:light}
+#bag::backdrop,html:not(.mobile) #bag::backdrop,#product::backdrop{backdrop-filter:blur(1px);background:rgba(249,241,241,.55)}
+#bag{background:#4a2632;color:#fff}
+#bag h2,#bag h3,#bag .note{color:#fff}
+.ci p{color:#dcc3ca}
+#bag li{border-color:#66404c}
+#bag .thumb{background:#5d3542;color:#cfb0b9}
+#bag .qty button{background:transparent;color:#fff;border-color:#8a626e}
+#bag .acts button{background:transparent;color:#fff;border-color:#c9a5ae;border-radius:99px}
+#bag .acts #cbuy{background:#f6e3e6;color:#4a2632;border-color:#f6e3e6}
+#bar{background:#4a2632;border-color:#4a2632}
+.hero button{background:#4a2632;border-color:#4a2632}
+#padd,#pbuy{background:#4a2632;border-color:#4a2632;color:#fff}
+#choose{width:min(300px,calc(100vw - 72px));margin:auto;border:0;border-radius:20px;padding:22px;color:#2b2225;outline:0}
+#choose[open]{animation:fade .2s}
+#choose button{width:100%;margin-top:10px;border-radius:99px;background:#4a2632;border-color:#4a2632;color:#fff}
+#choose .x{background:none;border:0;color:#777}
+#choose .note{margin:10px 0 0}
+#cmsg:empty{display:none}
+#choose{background:#fdf4f5}
+#choose #ig,#choose #web{background:#4a2632;border-color:#4a2632}
+#choose::backdrop{background:rgba(249,228,232,.7)}
+#bag.closing{animation:down .3s ease-in-out forwards}
+html:not(.mobile) #bag.closing{animation:miniout .3s ease forwards}
+#product.closing{animation:out .18s ease-in forwards}
+#bag.closing::backdrop{animation:unblur .3s ease forwards}
+#product.closing::backdrop{animation:unblur .18s ease forwards}
+@keyframes unblur{to{opacity:0;backdrop-filter:blur(0)}}
+#how h3{font-size:1rem;font-weight:500}
+#how ol{margin:10px 0 0 18px;font-size:.9rem}
+#how li{display:list-item;list-style:decimal;margin:8px 0}
+#how{width:100%;height:100%;max-width:100%;max-height:100%;margin:auto;border:0;padding:0;background:#fff;color:#2b2225;outline:0;overflow:auto}
+#how[open]{animation:in .3s cubic-bezier(.2,.8,.2,1)}
+#how .back{border:0;background:none;font-size:1.3rem;padding:8px 20px}
+.hw{max-width:420px;margin:auto;padding:8px 24px 32px}
+.hw h2{font-weight:300;font-size:1.5rem;margin-bottom:20px}
+.step{display:flex;gap:14px;align-items:center;background:#f9f1f1;border-radius:16px;padding:14px;margin-bottom:10px;font-size:.9rem}
+.step b{width:30px;height:30px;flex:none;border-radius:50%;background:#4a2632;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:500}
+.fee{margin:22px 0;font-size:.9rem}
+.fee div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0e4e5}
+#visit{width:100%;border-radius:99px;background:#4a2632;border-color:#4a2632;color:#fff}
+#vmsg{margin:10px 0 0}
+#copy{margin-top:12px;border-radius:99px;background:#fff;border:1px solid #4a2632;color:#4a2632;padding:7px 18px;font-size:.85rem}
+.acts{display:flex;gap:10px}
+.acts button{flex:1;margin:0;width:auto!important;border-radius:99px}
+#vcart{background:#fff;border:1px solid #4a2632;color:#4a2632}
+#bag{max-height:calc(100vh - 80px);overflow:auto}
+.fee #mytotal{display:block;border:0;padding:8px 4px 0}
+.fee #mytotal div{display:flex;justify-content:space-between;padding:4px 0;border:0}
+.fee #mytotal .tt{font-size:1.1rem;font-weight:600}
+.acts #visit{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:99px;padding:12px;background:#4a2632;color:#fff;font-size:.9rem}
+.step:has(textarea) span{flex:1;min-width:0}
+.step input{display:block;box-sizing:border-box;margin-top:4px;color:#2b2225;font:inherit;font-size:16px}
+.step label{gap:6px;font-size:.9rem}
+.step input{flex:1;min-width:0;width:auto;margin:0;padding:2px 0;border:0;border-radius:0;background:transparent;outline:0;box-shadow:none}
+.step label{display:flex;align-items:flex-start;margin-top:2px;line-height:1.4;white-space:nowrap}
+.step textarea{flex:1;min-width:0;margin:0;padding:0;border:0;background:transparent;outline:0;resize:none;overflow:hidden;font:inherit;font-size:inherit;line-height:inherit;color:#2b2225;white-space:pre-wrap}
+.step textarea::placeholder{color:#b09aa0;font-size:.85rem}
+.step #copy{display:block;margin:6px 0 0 auto;padding:0 8px;min-height:0;height:auto;font-size:.68rem;line-height:1.7;width:auto}
+.dd{border:0;background:none;padding:0 6px;margin:0;width:auto;min-height:0;font-size:.95rem;color:#4a2632;cursor:pointer}
+#mytotal p{margin:6px 0 0;font-size:.8rem;color:#7a686d}
+#area{border:0;padding:0;margin:auto;background:#fff}
+#area[open]{animation:in .2s ease-out}
+#area button{display:flex;justify-content:space-between;width:100%;border:0;color:#2b2225}
+.dl{cursor:pointer}
+#area{width:min(230px,calc(100vw - 80px));border-radius:14px}
+#area div{padding:6px}
+#area button{padding:6px 10px;min-height:0;font-size:.75rem}
+#area button{background:#fff;border-radius:0;margin:0}
+#area button+button{border-top:1px solid #eee}
+#area{box-shadow:0 8px 30px rgba(0,0,0,.12)}
+#area::backdrop{background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.step label.bad textarea,.step label.bad textarea::placeholder{color:#4a2632;text-decoration:underline dashed #4a2632;text-decoration-thickness:1.5px;text-underline-offset:3px;animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{text-decoration-color:transparent}}
+@media (prefers-reduced-motion:reduce){
+.step label.bad textarea{animation:none!important}
+}
+.step textarea#fp{font-size:.93em;line-height:1.5056;padding-top:0}
+.step textarea#fp::placeholder{font-size:.93em}
+.step label,.step label textarea,.step label textarea#fp{font-size:.9rem;line-height:1.3rem}
+.step label textarea,.step label textarea#fp{padding:0;margin:0;height:1.3rem;box-sizing:content-box}
+.step label textarea::placeholder,.step label textarea#fp::placeholder{font-size:inherit;line-height:inherit}
+.step label textarea:placeholder-shown{padding:0}
+@keyframes totalin{from{opacity:0;transform:translateY(6px)}}
+@keyframes softin{from{opacity:0;transform:scale(.985)}}
+@keyframes softout{to{opacity:0;transform:scale(.985)}}
+@keyframes softfade{from{opacity:0}}
+html #product[open],html #how[open],html #area[open],html #choose[open]{animation:softin .28s ease-out}
+html #product.closing{animation:softout .18s ease forwards}
+#area::backdrop{animation:softfade .28s ease-out}
+.fee #mytotal.fresh div:not(:first-child){animation:softfade .3s ease-out both}
+button,#visit{transition:transform .12s ease,opacity .12s ease,background-color .2s ease}
+button:active,#visit:active{transform:scale(.97);opacity:.85}
+@media (prefers-reduced-motion:reduce){
+html dialog[open],html dialog.closing{animation-duration:.01s}
+}
+.full{width:100%;height:100%;max-width:100%;max-height:100%;margin:auto;border:0;padding:0;background:#fff;color:#2b2225;outline:0;overflow:auto}
+html dialog.full[open]{animation:softin .28s ease-out}
+.full .back{border:0;background:none;font-size:1.3rem;padding:8px 20px}
+.full .step>span{flex:1;min-width:0}
+.wh{display:block;width:auto!important;height:auto!important;background:none!important;color:#2b2225!important;justify-content:flex-start!important;border-radius:0!important;margin-bottom:6px;font-weight:600}
+.fee #wtotal{display:block;border:0;padding:0 4px}
+.fee #wtotal div{display:flex;justify-content:space-between;padding:4px 0;border:0}
+.fee #wtotal .tt{font-size:1.1rem;font-weight:600}
+.full .main{display:block;width:100%;margin:8px 0;padding:12px;border-radius:99px;background:#4a2632;border:1px solid #4a2632;color:#fff;font-size:.9rem}
+.full .main[hidden]{display:none}
+.full #glog,.full .main.alt{background:#fff;color:#4a2632}
+#werr{color:#b3261e;font-size:.82rem}
+.demo{font-size:.75rem;color:#7a686d;text-align:center}
+#rimg{display:block;width:100%;box-shadow:0 4px 18px rgba(0,0,0,.14);margin-bottom:14px}
+.err{color:#b3261e;font-size:.82rem;text-align:center}
+#me{text-align:center;margin-bottom:14px}
+.full .pic{display:flex;align-items:center;justify-content:center;position:relative;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;background:#f8eef0;border:1px dashed #b9959f;overflow:hidden;cursor:pointer;font-size:1.6rem;color:#4a2632}
+.pic input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#ava{width:100%;height:100%;object-fit:cover}
+#ava[hidden],#plus[hidden]{display:none}
+#me small{color:#7a686d}
+#wbuy .ok{text-align:center;margin:10px 0 0;padding:0}
+.pop{width:min(300px,calc(100vw - 48px));box-sizing:border-box;margin:auto;border:0;border-radius:24px;padding:22px 20px;text-align:center;background:#fff;color:#2b2225;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.pop::backdrop{background:rgba(255,255,255,.2);backdrop-filter:blur(2px)}
+.pop[open]{animation:softin .25s ease-out}
+.pop h3{margin:0 0 14px;font-size:1.05rem;font-weight:600}
+.pop .main{display:block;width:100%;margin:10px 0;padding:11px;border-radius:99px;background:#4a2632;border:1px solid #4a2632;color:#fff;font-size:.9rem}
+.pop #glog{background:#fff;color:#4a2632}
+.pop .x{border:0;background:none;color:#7a686d;padding:6px 12px}
+.pop .in{display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:11px;border:1px solid #e5d8dc;border-radius:99px;font:inherit;font-size:1rem;text-align:center;background:#fff;color:#2b2225}
+.pop .pic{display:flex;align-items:center;justify-content:center;position:relative;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;background:#f8eef0;border:1px dashed #b9959f;overflow:hidden;cursor:pointer;font-size:1.6rem;color:#4a2632}
+.pop small{color:#7a686d}
+.pop .in:focus{outline:2px solid #4a2632;outline-offset:0}
+#chip{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:600}
+#cava{width:40px;height:40px;border-radius:50%;object-fit:cover}
+#cava[hidden]{display:none}
+html:not(.mobile) #bar{left:0;right:0;margin:auto;width:max-content;min-width:260px}
+#bopts button{display:block;width:100%;margin:6px 0;padding:14px 10px;border-radius:99px;border:1px solid #f6e3e6;background:#f6e3e6;color:#4a2632;font-size:.9rem}
+html:not(.mobile) #bag{width:640px;padding-right:304px;overflow-x:hidden}
+html:not(.mobile) #bag.nil{width:360px;padding-right:24px}
+html:not(.mobile) #bag.nil #bopts{display:none}
+html:not(.mobile) #bopts{position:absolute;left:360px;top:24px;bottom:24px;width:256px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid #66404c;padding-left:24px;box-sizing:border-box}
+html:not(.mobile) #bopts>div::before{content:"How would you like to buy?";display:block;text-align:center;font-size:.85rem;color:#e2c9cf;margin-bottom:10px}
+html:not(.mobile) #bag .acts{gap:0}
+html:not(.mobile) #bag .acts #cbuy{display:none}
+html.mobile #bopts{display:none}
+#bag[open]{display:flex;flex-direction:column;overflow:hidden}
+#bag h2{flex:none}
+#cleft{display:flex;flex-direction:column;min-height:0;flex:0 1 auto}
+#cleft>*{flex:none}
+#cleft>#list{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a626e transparent}
+#bag,#cleft>#list{scrollbar-width:none!important;overflow-x:hidden}
+#cleft>.acts{padding-bottom:2px}
+#bag::-webkit-scrollbar,#cleft>#list::-webkit-scrollbar{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:420px){
+html{font-size:clamp(12px,4vw,16px)}
+body{font-size:1rem}
+}
+@media(max-width:340px){
+#bag li{gap:8px!important}
+#bag .thumb{width:40px!important;height:40px!important;min-width:40px}
+#bag .qty button{width:26px!important;height:26px!important;min-height:26px!important}
+}
+@media(max-height:560px){
+html{font-size:clamp(12px,2.8vh,16px)}
+body{font-size:1rem}
+#bag li{padding:8px 0}
+}
+@media(max-width:699px){
+html:not(.mobile) #bag{width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:18px}
+html:not(.mobile) #bopts{position:static;width:auto;flex:none;border-left:0;border-top:1px solid #66404c;padding:10px 0 0;margin-top:10px}
+html:not(.mobile) #bopts>div::before{display:none}
+html:not(.mobile) #bopts button{margin:4px 0;padding:9px}
+}
+@media(max-width:699px) and (max-height:560px){
+html:not(.mobile) #bopts>div{display:flex;gap:8px}
+#bag h2{margin:0 0 4px}
+#bag li{padding:4px 0}
+}
+.rrow{display:flex;gap:8px;align-items:stretch}
+.full .rrow .main{margin:0}
+#dmsg:empty{display:none}
+#rcpt .hw{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:20px;padding-bottom:20px}
+#rcpt h2{text-align:center;margin:0}
+#rimg{margin:24px auto 16px}
+.rrow{justify-content:center}
+.full .rrow .main{flex:none;width:auto;padding:7px 14px;font-size:.78rem;line-height:1.2rem;white-space:nowrap}
+
+
+html.mobile #bag{width:min(400px,calc(100vw - 20px));max-width:calc(100vw - 20px);margin:auto auto 10px;border-radius:22px;max-height:calc(100vh - 24px)}
+</style>
+</head>
+<body>
+<header><span id="logo" role="button" tabindex="0" style="cursor:pointer">Nails by Sahi</span><span id="count">Cart</span></header>
+<main>
+<section class="hero"><h1>Simple, beautiful nails</h1><p>Explore our shades and sets.</p><button onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop now</button></section>
+<div id="shop" class="tabs"></div>
+<div class="grid" id="grid"></div>
+<p class="note">Preview only. Photos are not added yet, and no order is sent.</p>
+</main>
+<button id="bar">View cart</button>
+<dialog id="bag" tabindex="-1" autofocus><h2>Cart</h2><div id="cleft"><ul id="list"></ul><p id="total"></p><form method="dialog" class="acts"><button>Keep shopping</button><button type="button" id="cbuy">Buy now</button></form><p id="msg" class="note"></p></div><div id="bopts"><div><button type="button" onclick="$('ig').click()">Buy with Instagram</button><button type="button" onclick="$('web').click()">Buy from website</button></div></div></dialog>
+<dialog id="product" tabindex="-1" autofocus><div class="inner"><button class="back" aria-label="Back" onclick="shutP()">←</button><div class="pic" id="big"><div id="track"><div>Photo 1</div><div>Photo 2</div><div>Photo 3</div><div>Photo 4</div></div></div><div class="thumbs" id="thumbs"></div><div class="info"><h2 id="pname"></h2><p id="pprice"></p><p id="pdesc"></p><button id="padd">Add to cart</button><button id="pbuy">Buy now</button></div></div></dialog>
+<dialog id="how" tabindex="-1" autofocus><button class="back" aria-label="Back" onclick="closeHow()">←</button><div class="hw"><h2>How to buy with Instagram</h2><div class="step"><b>1</b><span>Add the products you want to your cart and take a screenshot of your entire cart.</span></div><div class="step"><b>2</b><span>Go to our Instagram page.</span></div><div class="step"><b>3</b><span>Send us the screenshot in a message.</span></div><div class="step"><b>4</b><span>Fill in your address here, then copy it and send it to us on Instagram.<div id="fields"><label>Name:<textarea id="fn" rows="1" autocomplete="name" placeholder="Your name" oninput="grow(this)"></textarea></label><label>Phone number:<textarea id="fp" rows="1" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" oninput="grow(this)"></textarea></label><label>District:<textarea id="fd" rows="1" autocomplete="address-level2" placeholder="Dhaka" oninput="grow(this);district(this)"></textarea></label><label>Full address:<textarea id="fa" rows="1" autocomplete="street-address" placeholder="House, road, area" oninput="grow(this)"></textarea></label></div><button type="button" id="copy">Copy</button></span></div><p style="margin-top:18px;font-size:.9rem">Once you send us a message, we will respond as soon as possible.</p><div class="fee"><div id="mytotal"></div></div><div class="acts"><button type="button" id="vcart" onclick="document.getElementById('bag').showModal()">View cart</button><a id="visit" href="https://www.instagram.com/nailsbysahi._" target="_blank" rel="noopener">Visit Instagram</a></div><p id="vmsg" class="note"></p></div></dialog>
+<dialog id="area" aria-label="Delivery area" onclick="if(event.target===this)this.close()"><div><button type="button" onclick="setFee(70);this.closest('dialog').close()"><span>Delivery inside Dhaka</span><span>70 BDT</span></button><button type="button" onclick="setFee(120);this.closest('dialog').close()"><span>Delivery outside Dhaka</span><span>120 BDT</span></button></div></dialog>
+<dialog id="wbuy" tabindex="-1" autofocus class="full"><button class="back" aria-label="Back" onclick="leaveWeb()">←</button><div class="hw"><h2>Buy from website</h2><div id="chip"><img id="cava" alt="" hidden><span id="cname"></span></div>
+<div class="step" id="addr"><span><b class="wh">Order details</b><span id="wslot"></span><label>Instagram ID: <textarea id="fi" rows="1" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="username (optional)" oninput="grow(this)"></textarea></label></span></div><div class="fee"><div id="wtotal"></div></div><p id="werr" role="alert"></p><p class="note ok">We will confirm your order by phone call or Instagram.</p><button type="button" id="bk" class="main">Pay with bKash</button><p class="demo">Demo: no money is taken.</p></div></dialog>
+<dialog id="login" class="pop" aria-label="Log in"><h3>Log in to continue</h3><button type="button" id="glog" class="main"><b>G</b> Continue with Google</button><p class="demo">Demo: this does not open Google.</p><form method="dialog"><button class="x">Cancel</button></form></dialog>
+<dialog id="prof" class="pop" aria-label="Your profile"><h3>Set up your profile</h3><label class="pic"><input type="file" id="pic" accept="image/*" aria-label="Add profile picture"><img id="ava" alt="Your profile picture" hidden><span id="plus">＋</span></label><small id="pt">Add profile picture</small><input id="uname" class="in" autocomplete="name" placeholder="Your name" aria-label="Your name"><p id="perr" class="err" role="alert"></p><button type="button" id="psave" class="main">Save</button></dialog>
+<dialog id="rcpt" tabindex="-1" autofocus class="full"><div class="hw"><h2>Your receipt</h2><img id="rimg" alt="Your receipt"><div class="rrow"><button type="button" id="dl" class="main">Download PDF</button><button type="button" id="rdone" class="main alt">Back to shop</button></div><p id="dmsg" class="note" role="status"></p></div></dialog>
+<dialog id="choose" aria-label="Buy now"><button id="ig">Buy with Instagram</button><button id="web">Buy from website</button><p id="cmsg" class="note"></p><form method="dialog"><button class="x">Cancel</button></form></dialog>
+<script>
+const items=[["Cherrywine", "Nails", 250], ["Gluttony", "Nails", 250], ["Mulberry kiss", "Nails", 250], ["Raspberry brown", "Nails", 250], ["Aura", "Nails", 250], ["Sherjena", "Nails", 250], ["Swan", "Nails", 250], ["Bubblegum", "Nails", 250], ["Stone blush", "Nails", 250], ["Milk tea", "Nails", 250], ["Clear", "Nails", 250], ["Floral", "Nails", 250], ["Sama", "Nails", 250], ["Henna", "Nails", 250], ["Ballerina", "Nails", 250], ["Strawberry syrup", "Nails", 250], ["Figfig", "Nails", 250], ["Sloth", "Nails", 250], ["Void black", "Nails", 250], ["Greed", "Nails", 250], ["Insomnia", "Nails", 250], ["Medusa", "Nails", 250], ["Lady serena", "Nails", 250], ["Rosè", "Nails", 250], ["Lip balm shade 1", "Lip balm", 130], ["Lip balm shade 2", "Lip balm", 130], ["Lip balm shade 3", "Lip balm", 130], ["8 combo", "Sets & care", 800], ["Nail care set", "Sets & care", 1500]];
+let fee=0,sum=0,qty=0,autoFee=false;
+const DISTRICTS=new Set(["bagerhat", "bandarban", "barguna", "barisal", "barishal", "bhola", "bogra", "bogura", "brahmanbaria", "chandpur", "chapainababganj", "chapainawabganj", "chattogram", "chittagong", "chuadanga", "comilla", "coxsbazar", "cumilla", "dinajpur", "faridpur", "feni", "gaibandha", "gazipur", "gopalganj", "habiganj", "hobiganj", "jaipurhat", "jamalpur", "jashore", "jessore", "jhalakathi", "jhalokathi", "jhalokati", "jhenaidah", "jhenaidaha", "joypurhat", "khagrachari", "khagrachhari", "khulna", "kishoreganj", "kishorganj", "kurigram", "kushtia", "lakshmipur", "lalmonirhat", "laxmipur", "madaripur", "magura", "manikganj", "maulvibazar", "meherpur", "moulvibazar", "munshiganj", "mymensingh", "naogaon", "narail", "narayanganj", "narshingdi", "narsingdi", "natore", "nawabganj", "netrakona", "netrokona", "nilphamari", "noakhali", "pabna", "panchagarh", "patuakhali", "pirojpur", "rajbari", "rajshahi", "rangamati", "rangpur", "satkhira", "shariatpur", "sherpur", "sirajganj", "sirajgonj", "sunamganj", "sylhet", "tangail", "thakurgaon", "কক্সবাজার", "কিশোরগঞ্জ", "কুড়িগ্রাম", "কুমিল্লা", "কুষ্টিয়া", "খাগড়াছড়ি", "খুলনা", "গাইবান্ধা", "গাজীপুর", "গোপালগঞ্জ", "চট্টগ্রাম", "চাঁদপুর", "চাঁপাইনবাবগঞ্জ", "চুয়াডাঙ্গা", "জয়পুরহাট", "জামালপুর", "ঝালকাঠি", "ঝিনাইদহ", "টাঙ্গাইল", "ঠাকুরগাঁও", "দিনাজপুর", "নওগাঁ", "নড়াইল", "নরসিংদী", "নাটোর", "নারায়ণগঞ্জ", "নীলফামারী", "নেত্রকোনা", "নোয়াখালী", "পঞ্চগড়", "পটুয়াখালী", "পাবনা", "পিরোজপুর", "ফরিদপুর", "ফেনী", "বগুড়া", "বরগুনা", "বরিশাল", "বাগেরহাট", "বান্দরবান", "ব্রাহ্মণবাড়িয়া", "ভোলা", "ময়মনসিংহ", "মাগুরা", "মাদারীপুর", "মানিকগঞ্জ", "মুন্সিগঞ্জ", "মেহেরপুর", "মৌলভীবাজার", "যশোর", "রংপুর", "রাঙামাটি", "রাজবাড়ী", "রাজশাহী", "লক্ষ্মীপুর", "লালমনিরহাট", "শরীয়তপুর", "শেরপুর", "সাতক্ষীরা", "সিরাজগঞ্জ", "সিলেট", "সুনামগঞ্জ", "হবিগঞ্জ"]);
+const norm=x=>x.normalize("NFC").toLowerCase().replace(/district|জেলা/g,"").replace(/[\s.,'’\-]/g,"");
+function dist(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function area_of(v){const dk=["dhaka",norm("ঢাকা")];if(dk.includes(v))return 70;if(DISTRICTS.has(v))return 120;let best=9,hit=0;for(const n of [...dk,...DISTRICTS]){const max=n.length>=8?2:n.length>=4?1:0,x=dist(v,n);if(x>max)continue;const f=dk.includes(n)?70:120;if(x<best){best=x;hit=f}else if(x===best&&hit!==f)hit=0}return hit}
+function district(e){const v=norm(e.value),f=area_of(v);if(f){setFee(f);autoFee=true}else if(autoFee){setFee(0)}}function setFee(v){const changed=v!==fee;autoFee=false;fee=v;mine(sum,qty);const m=document.getElementById("mytotal");m.classList.remove("fresh");if(changed&&v){void m.offsetWidth;m.classList.add("fresh")}}
+function mine(t,n){sum=t;qty=n;const e=document.getElementById("mytotal");if(!e)return;e.innerHTML=!n?"Your cart is empty":`<div><span>Products</span><span>${t} BDT</span></div><div><span class="dl" onclick="$('area').showModal()">Delivery${fee?(fee===70?" inside":" outside")+" Dhaka":""} <button type="button" class="dd" aria-label="Choose delivery area">▾</button></span><span class="dl" onclick="$('area').showModal()">${fee?fee+" BDT":"Choose"}</span></div>`+(fee?`<div class="tt"><span>My total</span><span>${t+fee} BDT</span></div>`:``);const w=document.getElementById("wtotal");if(w)w.innerHTML=e.innerHTML;const k=document.getElementById("bk");if(k&&!k.disabled)k.textContent=fee&&n?`Pay with bKash · ${t+fee} BDT`:"Pay with bKash"}
+const cart={},$=id=>document.getElementById(id);
+function show(cat){
+ $("shop").innerHTML=["All","Nails","Lip balm","Sets & care"].map(c=>`<button class="${c===cat?'on':''}" onclick="show('${c}')">${c}</button>`).join("");
+ $("grid").innerHTML=items.map((p,i)=>cat==="All"||p[1]===cat?`<article class="item"><div class="open" role="button" tabindex="0" onclick="view(${i})" onkeydown="if(event.key==='Enter')view(${i})"><div class="pic">Photo</div></div><div class="row"><div class="open" onclick="view(${i})"><h3>${p[0]}</h3><p>${p[2]} BDT</p></div><button class="plus" aria-label="Add ${p[0]} to cart" data-i="${i}" onclick="add(${i},cart[${i}]?-cart[${i}]:1)">+</button></div></article>`:"").join("");
+ ticks();
+}
+function shot(n){cur=n;const t=$("track");t.style.transition=$("product").open?"transform .25s ease-out":"none";t.style.transform=`translateX(${-(n-1)*100}%)`;$("thumbs").innerHTML=[1,2,3,4].map(k=>`<button class="${k===n?'on':''}" aria-label="Photo ${k}" onclick="shot(${k})"></button>`).join("")}
+function view(i){$("pname").textContent=items[i][0];const [nm,cat]=items[i];$("pdesc").textContent=cat==="Nails"?`${nm} is a nail polish shade from Nails by Sahi, an easy way to add a fresh look to your nails.`:cat==="Lip balm"?`A lip balm from Nails by Sahi in ${nm.replace("Lip balm ","")}, small enough to carry with you every day.`:nm==="8 combo"?"A combo set from Nails by Sahi, a simple choice for yourself or as a gift.":"A nail care set from Nails by Sahi to help you keep your nails neat at home.";$("pprice").textContent=items[i][2]+" BDT";shot(1);const lab=()=>$("padd").textContent=cart[i]?"Added ✓":"Add to cart";lab();$("padd").onclick=()=>{add(i,cart[i]?-cart[i]:1);lab()};$("pbuy").onclick=()=>{if(!cart[i])add(i,1);lab();buy()};$("product").showModal()}
+function add(i,n){cart[i]=(cart[i]||0)+n;if(cart[i]<=0)delete cart[i];draw()}
+function ticks(){document.querySelectorAll(".plus").forEach(b=>b.textContent=cart[b.dataset.i]?"✓":"+")}
+function draw(){$("bag").classList.toggle("nil",!Object.keys(cart).length);
+ ticks();
+ $("msg").textContent="";
+ let n=0,t=0;
+ $("list").innerHTML=Object.entries(cart).map(([i,q])=>{n+=q;t+=q*items[i][2];return `<li><div class="thumb">Photo</div><div class="ci"><h3>${items[i][0]}</h3><p>${items[i][2]*q} BDT</p></div><div class="qty"><button onclick="add(${i},-1)" aria-label="Remove one">−</button><span>${q}</span><button onclick="add(${i},1)" aria-label="Add one">+</button></div></li>`}).join("")||"<li>Your cart is empty</li>";
+ $("total").textContent="Total: "+t+" BDT";mine(t,n);$("count").textContent="Cart";$("bar").textContent=n?`View cart · ${t} BDT`:"View cart";
+}
+$("bar").onclick=()=>$("bag").showModal();
+{const q=matchMedia("(max-width:699px)"),fit=()=>document.documentElement.classList.toggle("mobile",q.matches);q.addEventListener("change",fit);fit()}
+let sx=null,cur=1;
+let dx=0;
+$("big").onpointerdown=e=>{sx=e.clientX;dx=0;$("big").setPointerCapture(e.pointerId);$("track").style.transition="none"};
+$("big").onpointermove=e=>{if(sx===null)return;dx=e.clientX-sx;const edge=(cur===1&&dx>0)||(cur===4&&dx<0);$("track").style.transform=`translateX(calc(${-(cur-1)*100}% + ${edge?dx/3:dx}px))`};
+const drop=cancel=>{if(sx===null)return;sx=null;let n=cur;if(!cancel&&Math.abs(dx)>$("big").clientWidth/5)n=Math.min(4,Math.max(1,cur+(dx<0?1:-1)));shot(n)};
+$("big").onpointerup=()=>drop(false);$("big").onpointercancel=()=>drop(true);
+function shut(){const b=$("bag");if(!b.open||b.classList.contains("closing"))return;b.classList.add("closing");setTimeout(()=>{b.close();b.classList.remove("closing")},300)}
+$("bag").querySelector("form").onsubmit=e=>{e.preventDefault();if($("how").open){$("how").close();$("product").close();show("All");scrollTo(0,0)}shut()};
+$("bag").addEventListener("cancel",e=>{e.preventDefault();shut()});
+let out=false;
+const outside=e=>{const r=$("bag").getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+$("bag").onpointerdown=e=>out=e.target===$("bag")&&outside(e);
+$("bag").onclick=e=>{if(out&&outside(e))shut();out=false};
+$("count").onclick=()=>$("bag").showModal();
+function shutP(){const d=$("product");if(!d.open||d.classList.contains("closing"))return;d.classList.add("closing");setTimeout(()=>{d.close();d.classList.remove("closing")},180)}
+$("product").addEventListener("cancel",e=>{e.preventDefault();shutP()});
+function home(){show("All");window.scrollTo({top:0,behavior:"smooth"})}
+$("logo").onclick=home;$("logo").onkeydown=e=>{if(e.key==="Enter")home()};
+const buy=()=>{$("cmsg").textContent="";if(document.documentElement.classList.contains("mobile")){$("choose").showModal();return}draw();if(!$("bag").open){$("bag").showModal();void $("bag").offsetHeight}};
+$("cbuy").onclick=()=>Object.keys(cart).length?buy():$("msg").textContent="Your cart is empty.";
+$("ig").onclick=()=>{$("copy").before($("fields"));draw();$("choose").close();if($("bag").open)$("bag").close();$("vmsg").textContent="";$("how").showModal()};
+$("copy").onclick=async()=>{const t=[["Name","fn"],["Phone number","fp"],["District","fd"],["Full address","fa"]].map(([l,i])=>l+": "+$(i).value.trim()).join("\n")+(qty?(fee?"\nDelivery "+(fee===70?"inside":"outside")+" Dhaka: "+fee+" BDT\nTotal bill: "+(sum+fee)+" BDT":"\nProducts: "+sum+" BDT (district not written)"):""),b=$("copy");phone(2);let ok=false;
+try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement("textarea");a.value=t;a.readOnly=true;$("how").appendChild(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}
+b.textContent=ok?"Copied ✓":"Couldn't copy";setTimeout(()=>b.textContent="Copy",1800)};
+function grow(e){e.style.height="auto";e.style.height=e.scrollHeight+"px"}
+function phone(show){const d=$("fp").value.replace(/[০-৯]/g,c=>"০১২৩৪৫৬৭৮৯".indexOf(c)).replace(/[\s\-()]/g,"").replace(/^\+?88(?=0)/,"");const ok=/^\d{11}$/.test(d),l=$("fp").parentNode,bad=!ok&&(show===2||(!!d&&(show||d.length>11)));if(ok||!d&&show!==2)l.classList.remove("bad");else if(bad)l.classList.add("bad");$("fp").setAttribute("aria-invalid",l.classList.contains("bad"));return ok}
+$("fp").addEventListener("input",()=>phone(false));$("fp").addEventListener("blur",()=>phone(true));
+function closeHow(){$("how").close();buy()}
+$("how").addEventListener("cancel",e=>{e.preventDefault();closeHow()});
+
+let me={logged:false,name:"",pic:""};try{Object.assign(me,JSON.parse(localStorage.getItem("nbs-me2")))}catch(e){}
+const saveMe=()=>{try{localStorage.setItem("nbs-me2",JSON.stringify(me))}catch(e){}};
+$("web").onclick=()=>{if(!Object.keys(cart).length){$("cmsg").textContent="Your cart is empty.";return}$("choose").close();if($("bag").open)$("bag").close();if(!me.logged)$("login").showModal();else if(!me.name)$("prof").showModal();else openWeb()};
+const newId=()=>{const p={};for(const x of new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",month:"2-digit",day:"2-digit",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true}).formatToParts(new Date()))p[x.type]=x.value;return p.month+p.day+p.year+Number(p.hour)+p.minute+String(100+Math.floor(Math.random()*900))};
+$("glog").onclick=()=>{me.logged=true;me.cid=me.cid||newId();saveMe();$("login").close();me.name?openWeb():$("prof").showModal()};
+function openWeb(){$("cname").textContent=me.name;$("cava").hidden=!me.pic;if(me.pic)$("cava").src=me.pic;if(!$("fn").value)$("fn").value=me.name;$("wslot").appendChild($("fields"));$("werr").textContent="";draw();$("wbuy").showModal();grow($("fn"))}
+function leaveWeb(){$("wbuy").close();buy()}
+$("wbuy").addEventListener("cancel",e=>{e.preventDefault();leaveWeb()});
+let receipt=null,orderCount=0;
+$("pic").onchange=()=>{const f=$("pic").files[0];if(!f||!f.type.startsWith("image/"))return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),z=Math.min(im.width,im.height);c.width=c.height=160;c.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,160,160);me.pic=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(url);$("ava").src=me.pic;$("ava").hidden=false;$("plus").hidden=true;$("pt").textContent="Change picture"};im.src=url};
+$("psave").onclick=()=>{const n=$("uname").value.trim();if(!n){$("perr").textContent="Please write your name.";return}me.name=n;saveMe();$("fn").value=n;$("prof").close();openWeb()};
+$("uname").addEventListener("input",()=>$("perr").textContent="");
+function nextNo(){let n=6767+orderCount++;try{n=Number(localStorage.getItem("nbs-order"))||n;localStorage.setItem("nbs-order",n+1)}catch(e){}return "#"+n}
+$("bk").onclick=()=>{const v=id=>$(id).value.trim(),er=[];if(!Object.keys(cart).length)er.push("add a product");if(!v("fn"))er.push("your name");if(!phone(2))er.push("an 11 digit phone number");if(!v("fd"))er.push("your district");if(!v("fa"))er.push("your full address");if(!fee)er.push("a delivery area (tap ▾)");if(er.length){$("werr").textContent="Please add: "+er.join(", ")+".";return}
+$("werr").textContent="";$("bk").disabled=true;$("bk").textContent="Processing…";setTimeout(()=>{$("bk").disabled=false;const now=new Date();const no=nextNo();receipt=makeReceipt({no,date:now.toLocaleDateString("en-GB"),id:me.cid||(me.cid=newId(),saveMe(),me.cid),lines:Object.entries(cart).map(([i,q])=>[items[i][0],q,items[i][2]*q]),sum,fee,name:v("fn"),phone:v("fp"),district:v("fd"),address:v("fa"),ig:v("fi").replace(/^@+/,"")});receipt.file=no+".pdf";$("rimg").src=receipt.toDataURL("image/jpeg",.92);$("dmsg").textContent="";for(const k in cart)delete cart[k];draw();$("wbuy").close();$("rcpt").showModal()},900)};
+$("rdone").onclick=()=>{$("rcpt").close();$("product").close();show("All");scrollTo(0,0)};
+const TW=[[250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541, 250],[250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520, 250]];
+const PW=419.53,PH=595.28;
+const plain=t=>String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-");
+const latin=t=>/^[\x20-\x7e·]*$/.test(t);
+const gm=document.createElement("canvas").getContext("2d"),FONT='"Times New Roman",Tinos,"Liberation Serif",Times,"Noto Serif Bengali",serif';
+const wide=(t,s,b)=>{if(latin(t)){let w=0;for(const ch of t)w+=TW[b][ch==="·"?95:ch.charCodeAt(0)-32];return w*s/1000}gm.font=(b?"bold ":"")+s+"px "+FONT;return gm.measureText(t).width};
+function wrap(t,s,b,max){const out=[""];for(const word of t.split(/\s+/)){const cur=out[out.length-1],next=cur?cur+" "+word:word;if(wide(next,s,b)<=max){out[out.length-1]=next;continue}if(cur)out.push("");for(const ch of word){if(wide(out[out.length-1]+ch,s,b)>max)out.push("");out[out.length-1]+=ch}}return out}
+function layout(o){const pages=[[]];let y=492;const TITLE=[.502,.357,.329],SUB=[.608,.49,.467],HEAD=[.455,.306,.322],BODY=[.412,.302,.286];
+const put=(t,x,yy,s,b,c)=>pages[pages.length-1].push({t,x,y:yy,s,b,c});
+const mid=(t,yy,s,b,c)=>put(t,(PW-wide(t,s,b))/2,yy,s,b,c);
+const room=h=>{if(y-h<34){pages.push([]);y=555}};
+const text=(t,x,s,b,c,lh)=>{for(const l of wrap(plain(t),s,b,PW-30-x)){room(0);put(l,x,y,s,b,c);y-=lh}};
+mid("Nails by Sahi",553,22,1,TITLE);mid("Date: "+o.date,533,11,0,SUB);mid("Time: "+o.time,518,11,0,SUB);
+text("Order no: "+o.no,46,13,0,BODY,17);text("Customer ID: "+o.id,46,13,0,BODY,17);y-=14;
+o.lines.forEach(([n,q,p])=>{room(22);const v=p+" BDT";put(v,PW-30-wide(v,15,0),y,15,0,BODY);for(const l of wrap(plain(q+"x "+n),15,1,240)){room(0);put(l,46,y,15,1,HEAD);y-=22}y-=6});
+y-=4;room(80);text("Total",46,16,1,TITLE,22);text("Products: "+o.sum+" BDT",46,13,0,BODY,18);text("Delivery "+(o.fee===70?"inside":"outside")+" Dhaka: "+o.fee+" BDT",46,13,0,BODY,24);text("Total bill: "+(o.sum+o.fee)+" BDT",46,17,1,HEAD,20);
+y-=18;room(80);text("Order details",46,16,1,TITLE,22);for(const t of ["Name: "+o.name,"Phone number: "+o.phone,"District: "+o.district,"Full address: "+o.address].concat(o.ig?["Instagram ID: @"+o.ig]:[]))text(t,46,13,0,BODY,18);
+return pages}
+const rgb=c=>"rgb("+c.map(v=>Math.round(v*255))+")";
+function paint(ops){const k=2.2,c=document.createElement("canvas"),m=c.getContext("2d");c.width=Math.round(PW*k);c.height=Math.round(PH*k);m.scale(k,k);
+m.fillStyle=rgb([1,.992,.973]);m.fillRect(0,0,PW,PH);const line=(a,b,d,e,col,w)=>{m.strokeStyle=rgb(col);m.lineWidth=w;m.beginPath();m.moveTo(a,PH-b);m.lineTo(d,PH-e);m.stroke()};
+for(let y=22;y<=594;y+=4)line(0,y,PW,y,[.937,.902,.855],.25);line(38,20,38,573.28,[.949,.878,.871],.6);
+for(const p of ops){m.font=(p.b?"bold ":"")+p.s+"px "+FONT;m.fillStyle=rgb(p.c);m.fillText(p.t,p.x,PH-p.y,wide(p.t,p.s,p.b)+.01)}return c}
+function makeReceipt(o){const now=new Date(),z={timeZone:"Asia/Dhaka"};o.date=now.toLocaleDateString("en-GB",{...z,day:"numeric",month:"short",year:"numeric"}).replace("Sept","Sep");o.time=now.toLocaleTimeString("en-US",{...z,hour:"2-digit",minute:"2-digit"}).replace(/\s/g," ");
+const pages=layout(o),cs=pages.map(paint),c=document.createElement("canvas");c.width=cs[0].width;c.height=cs.length*cs[0].height+(cs.length-1)*20;const m=c.getContext("2d");cs.forEach((p,i)=>m.drawImage(p,0,i*(p.height+20)));c.pages=pages;c.canvases=cs;return c}
+function pdfOf(c){const te=new TextEncoder(),parts=[],off=[];let len=0,count=4;const put=x=>{const b=typeof x==="string"?te.encode(x):x;parts.push(b);len+=b.length};const obj=(n,body,stream)=>{off[n]=len;put(n+" 0 obj\n"+body+"\n");if(stream!==undefined){put("stream\n");put(stream);put("\nendstream\n")}put("endobj\n")};
+const vector=c.pages.every(p=>p.every(op=>latin(op.t))),kids=[];put("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(3,"<</Type/Font/Subtype/Type1/BaseFont/Times-Roman/Encoding/WinAnsiEncoding>>");obj(4,"<</Type/Font/Subtype/Type1/BaseFont/Times-Bold/Encoding/WinAnsiEncoding>>");
+c.pages.forEach((ops,i)=>{let body,res;if(vector){const col=a=>a.join(" ");let d="1 .992 .973 rg 0 0 "+PW+" "+PH+" re f .937 .902 .855 RG .25 w ";for(let y=22;y<=594;y+=4)d+="0 "+y+" m "+PW+" "+y+" l S ";d+=".949 .878 .871 RG .6 w 38 20 m 38 573.28 l S ";for(const p of ops)d+=col(p.c)+" rg BT /F"+(p.b?2:1)+" "+p.s+" Tf 1 0 0 1 "+p.x.toFixed(2)+" "+p.y.toFixed(2)+" Tm ("+p.t.replace(/[\\()]/g,"\\$&").replace(/·/g,"\\267")+") Tj ET ";body=d;res="<</Font<</F1 3 0 R/F2 4 0 R>>>>"}else{const k=c.canvases[i],img=Uint8Array.from(atob(k.toDataURL("image/jpeg",.95).split(",")[1]),x=>x.charCodeAt(0)),n=++count;obj(n,"<</Type/XObject/Subtype/Image/Width "+k.width+"/Height "+k.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+img.length+">>",img);body="q "+PW+" 0 0 "+PH+" 0 0 cm /I Do Q";res="<</XObject<</I "+n+" 0 R>>>>"}
+const cn=++count;obj(cn,"<</Length "+body.length+">>",body);const pn=++count;obj(pn,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+PW+" "+PH+"]/Resources"+res+"/Contents "+cn+" 0 R>>");kids.push(pn+" 0 R")});
+obj(2,"<</Type/Pages/Kids["+kids.join(" ")+"]/Count "+kids.length+">>");const x=len;put("xref\n0 "+(count+1)+"\n0000000000 65535 f \n");for(let n=1;n<=count;n++)put(String(off[n]).padStart(10,"0")+" 00000 n \n");put("trailer\n<</Size "+(count+1)+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
+let downloads=null;if(window.claude&&claude.use)claude.use("downloads").then(d=>downloads=d,()=>{});
+$("dl").onclick=async()=>{const data=pdfOf(receipt),filename=receipt.file;try{if(downloads)await downloads.save({filename,data});else{const a=document.createElement("a");a.href=URL.createObjectURL(data);a.download=filename;$("rcpt").appendChild(a);a.click();a.remove()}}catch(e){$("dmsg").textContent="The download did not happen. Tap the button to try again."}};
+let cout=false;
+const off=e=>{const r=$("choose").getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+$("choose").onpointerdown=e=>cout=e.target===$("choose")&&off(e);
+$("choose").onclick=e=>{if(cout&&off(e))$("choose").close();cout=false};
+let taps=0,tapT;
+$("logo").addEventListener("click",()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps<5)return;taps=0;
+me={logged:false,name:"",pic:""};try{localStorage.removeItem("nbs-me2");localStorage.removeItem("nbs-order")}catch(e){}
+orderCount=0;receipt=null;for(const k in cart)delete cart[k];["fn","fp","fd","fa","fi","uname","pic"].forEach(id=>$(id).value="");$("fp").parentNode.classList.remove("bad");$("ava").hidden=true;$("ava").removeAttribute("src");$("plus").hidden=false;$("pt").textContent="Add profile picture";setFee(0);draw()});
+show("All");draw();
+</script>
+</body>
+</html>
