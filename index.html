@@ -433,6 +433,17 @@ $("logo").addEventListener("click",()=>{clearTimeout(tapT);tapT=setTimeout(()=>t
 me={logged:false,name:"",pic:""};try{localStorage.removeItem("nbs-me2");localStorage.removeItem("nbs-order")}catch(e){}
 orderCount=0;receipt=null;for(const k in cart)delete cart[k];["fn","fp","fd","fa","fi","uname","pic"].forEach(id=>$(id).value="");$("fp").parentNode.classList.remove("bad");$("ava").hidden=true;$("ava").removeAttribute("src");$("plus").hidden=false;$("pt").textContent="Add profile picture";setFee(0);draw()});
 show("All");draw();
+
+// phone back swipe / back button: go back one screen instead of leaving the site
+{const stack=[],ds=[...document.querySelectorAll("dialog")];let pushed=0,going=null,wait=0;
+const open=d=>d.open&&!d.classList.contains("closing");
+const sync=()=>{for(let i=stack.length;i--;)if(!open(stack[i]))stack.splice(i,1);for(const d of ds)if(open(d)&&!stack.includes(d))stack.push(d);
+if(going!==null)return;clearTimeout(wait);
+while(pushed<stack.length)history.pushState({nbs:++pushed},"");
+if(pushed>stack.length)wait=setTimeout(()=>{if(pushed>stack.length){going=stack.length;history.go(going-pushed)}},60)};
+const back={product:shutP,bag:shut,how:closeHow,wbuy:leaveWeb,rcpt:()=>$("rdone").click()};
+addEventListener("popstate",()=>{if(going!==null){pushed=going;going=null;sync();return}if(!pushed)return;pushed--;const d=stack[stack.length-1];if(d)(back[d.id]||(()=>d.close()))();sync()});
+const mo=new MutationObserver(sync);ds.forEach(d=>mo.observe(d,{attributes:true,attributeFilter:["open","class"]}))}
 </script>
 </body>
 </html>
